@@ -3,13 +3,23 @@
 An [n8n](https://n8n.io) workflow for **personal** projects. It reads your open issues, writes a document for each and opens a draft PR when code is needed.
 
 ```mermaid
-flowchart LR
-  A[Every 30 minutes] --> B[My open issues]
-  B --> C{Discovery issue?}
-  C -- yes --> D[Create discovery document using LaTeX]
-  C -- no --> E[Exploration document]
-  E --> F{Code needed?}
-  F -- yes --> G[Agent writes code] --> H[Draft PR]
+flowchart TD
+  T1[Every 30 minutes] --> L[List my open issues]
+  T2[Run by hand] --> L
+  L --> R[Read existing documents] --> N[Choose next issue] --> C
+
+  subgraph steps [Work on one issue]
+    C[Check out repository] --> D{Needs a document?}
+    D -- yes --> E[Explore the issue] --> B[Build document] --> S[Save document] --> I{Discovery issue?}
+    I -- yes --> P[Create discovery document using LaTeX]
+    I -- no --> K{Code needed?}
+    D -- "no, PR still pending" --> W[Write the code change]
+    K -- yes --> W --> PR[Commit, push and open draft PR]
+    P --> X[Remove checkout]
+    K -- no --> X
+  end
+
+  steps -. any step fails .-> F[Mark issue as failed] --> Z[Stop with error]
 ```
 
 ## What it handles
