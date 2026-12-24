@@ -2,6 +2,16 @@
 
 An [n8n](https://n8n.io) workflow for **personal** projects. It reads your open issues, writes a document for each and opens a draft PR when code is needed.
 
+## How it works
+Every 30 minutes the flow does the following:
+
+1. **Lists issues.** It asks GitHub, through `gh`, for open issues that you opened in repositories your account owns (`is:issue is:open user:<you> author:<you> archived:false`), oldest first. Only the first 100 are read.
+2. **Picks one.** It looks in `<vault>/projects/<repo>/` for documents it has already written, and takes the oldest issue that has none, or that needs code and has no PR yet. Issues marked as failed in `~/.cache/issue-flow/failed/` are skipped. If nothing is left, the run stops here.
+3. **Clones the repository** into a fresh working folder.
+4. **Explores the issue.** The agent reads the code. For a discovery issue it can also search the web, and it writes a LaTeX document that is built into a PDF. For any other issue it writes an exploration document and says whether code is needed.
+5. **Writes the code**, only if needed. The agent edits the clone, then the flow commits to a branch `issue-<number>`, pushes it and opens a draft PR. The PR link is saved in the exploration document.
+6. **Cleans up** the working folder. If any step from 3 onwards fails, the issue is marked as failed.
+
 ```mermaid
 flowchart TD
   T1[Every 30 minutes] --> L[List my open issues]
