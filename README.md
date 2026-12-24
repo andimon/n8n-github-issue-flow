@@ -47,7 +47,7 @@ The vault is `$VAULT_DIR`, by default `~/Documents/personal-vault`.
 | `research` | read files and search the web | 5 |
 | `write` | read and edit files in the clone | 3 |
 
-To change the tools, limits or CLI, edit the `agent` function in those two nodes.
+To change the tools, limits or CLI, edit the `agent` function in the **Explore the issue** and **Write the code change** nodes. Each node has its own copy, so change both.
 
 ## Install
 ```bash
