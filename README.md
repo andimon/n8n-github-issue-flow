@@ -1,0 +1,60 @@
+# GitHub issues to documents and draft PRs (n8n)
+
+An [n8n](https://n8n.io) workflow for **personal** projects. It reads your open issues, writes a document for each and opens a draft PR when code is needed.
+
+```mermaid
+flowchart LR
+  A[Every 10 minutes] --> B[My open issues]
+  B --> C{Discovery issue?}
+  C -- yes --> D[LaTeX discovery document + PDF]
+  C -- no --> E[Exploration document]
+  E --> F{Code needed?}
+  F -- yes --> G[Agent writes code] --> H[Draft PR]
+```
+
+## What it handles
+- Only issues **you opened**, in repositories **your own account owns**. Organisation repositories and other people's issues are ignored.
+- One issue per run.
+- An issue is a discovery issue if it has the `discovery` label or its title starts with `Discovery`.
+
+Documents go to `<vault>/projects/<repo>/`:
+- `exploration/<number>-<title>.md`
+- `discovery/<number>-<title>.tex` and `.pdf`
+
+The vault is `$VAULT_DIR`, by default `~/Documents/personal-vault`.
+
+## Requirements
+- n8n installed on the host (not in Docker), `git`, `latexmk`
+- [`gh`](https://cli.github.com), logged in, with `gh auth setup-git` done
+- A coding agent behind a small command of your own (below)
+
+## The agent command
+The workflow runs `$ISSUE_AGENT`, by default `~/.local/bin/issue-agent`, with one argument. The prompt arrives on stdin, the answer goes to stdout, and the working directory is a fresh clone.
+
+| Argument | The agent may |
+|----------|---------------|
+| `read` | read files in the clone |
+| `research` | read files and search the web |
+| `write` | read and edit files in the clone |
+
+Enforce these limits in the command: no shell, no push, no connectors, no access outside the clone, and a spending cap.
+
+## Install
+```bash
+NODES_EXCLUDE="[]" N8N_LISTEN_ADDRESS=127.0.0.1 n8n   # enables Execute Command
+n8n import:workflow --input=workflow.json
+```
+Open http://localhost:5678, run the workflow by hand once, then activate it.
+
+## State and retries
+- An issue with a document is not explored again.
+- To ask for a PR later, set `require_code: true` in its exploration document and leave `pr:` empty.
+- A failed issue is skipped until you delete `~/.cache/issue-flow/failed/<repo>-<number>`. If its branch `issue-<number>` was already pushed, delete that too.
+
+## Safety
+- Issue text reaches the shell only as base64.
+- The git directory is kept outside the clone, so file edits cannot change git config or hooks.
+- Changes to dot-directories (such as CI workflows) or `.gitmodules` are not pushed.
+- Optional: list words that must never reach GitHub in `~/.config/issue-flow/blocked-words`, one regex per line.
+- LaTeX is built without shell escape.
+- PRs are always drafts. Review them before merging.
