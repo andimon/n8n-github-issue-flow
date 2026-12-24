@@ -64,7 +64,7 @@ To change the tools, limits or CLI, edit the `agent` function in the **Explore t
 NODES_EXCLUDE="[]" N8N_LISTEN_ADDRESS=127.0.0.1 n8n   # enables Execute Command
 n8n import:workflow --input=workflow.json
 ```
-Open http://localhost:5678, run the workflow by hand once, then activate it.
+Open http://localhost:5678, run the workflow by hand once, then publish it (the **Publish** button) so it runs on its schedule.
 
 ## State and retries
 - An issue with a document is not explored again.
