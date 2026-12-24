@@ -6,7 +6,7 @@ An [n8n](https://n8n.io) workflow for **personal** projects. It reads your open 
 flowchart LR
   A[Every 30 minutes] --> B[My open issues]
   B --> C{Discovery issue?}
-  C -- yes --> D[LaTeX discovery document + PDF]
+  C -- yes --> D[Create discovery document using LaTeX]
   C -- no --> E[Exploration document]
   E --> F{Code needed?}
   F -- yes --> G[Agent writes code] --> H[Draft PR]
