@@ -36,18 +36,18 @@ The vault is `$VAULT_DIR`, by default `~/Documents/personal-vault`.
 ## Requirements
 - n8n installed on the host (not in Docker), `git`, `latexmk`
 - [`gh`](https://cli.github.com), logged in, with `gh auth setup-git` done
-- A coding agent behind a small command of your own (below)
+- The agent CLI called in the two agent steps, installed and logged in
 
-## The agent command
-The workflow runs `$ISSUE_AGENT`, by default `~/.local/bin/issue-agent`, with one argument. The prompt arrives on stdin, the answer goes to stdout, and the working directory is a fresh clone.
+## The agent step
+**Explore the issue** and **Write the code change** run the agent CLI directly, so no extra script is needed. The working directory is a fresh clone.
 
-| Argument | The agent may |
-|----------|---------------|
-| `read` | read files in the clone |
-| `research` | read files and search the web |
-| `write` | read and edit files in the clone |
+| Mode | The agent may | Spending cap (USD) |
+|------|---------------|--------------------|
+| `read` | read files in the clone | 2 |
+| `research` | read files and search the web | 5 |
+| `write` | read and edit files in the clone | 3 |
 
-Enforce these limits in the command: no shell, no push, no connectors, no access outside the clone, and a spending cap.
+To change the tools, limits or CLI, edit the `agent` function in those two nodes.
 
 ## Install
 ```bash
