@@ -4,7 +4,7 @@ An [n8n](https://n8n.io) workflow for **personal** projects. It reads your open 
 
 ```mermaid
 flowchart LR
-  A[Every 10 minutes] --> B[My open issues]
+  A[Every 30 minutes] --> B[My open issues]
   B --> C{Discovery issue?}
   C -- yes --> D[LaTeX discovery document + PDF]
   C -- no --> E[Exploration document]
